@@ -19,6 +19,7 @@
 
 #define SATA_POWER_CONTROL_PATH "/sys/devices/tegra-sata.0/ata1/power/control"
 #define HDD_STANDBY_TIMEOUT     60
+#define CROS_EC_LIGHTBAR_SEQUENCE_PATH "/sys/class/chromeos/cros_ec/lightbar/sequence"
 
 #include <android/log.h>
 #include <utils/Log.h>
@@ -51,6 +52,10 @@ void Power::setInteractive(bool interactive) {
 #if TARGET_TEGRA_VERSION == 210
     set_power_level_floor(interactive);
 #endif
+
+    /* Pixel C: the AP stays awake, so drive the EC lightbar resume/suspend sequences */
+    if (sysfs_exists(CROS_EC_LIGHTBAR_SEQUENCE_PATH))
+        sysfs_write(CROS_EC_LIGHTBAR_SEQUENCE_PATH, interactive ? "s3s0" : "s0s3");
 
     if (!access(SATA_POWER_CONTROL_PATH, F_OK)) {
         /*
