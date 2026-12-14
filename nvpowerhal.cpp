@@ -613,7 +613,7 @@ void common_power_set_interactive(struct powerhal_info *pInfo, int on)
     if (on) {
         power_mode = get_system_power_mode();
         if (power_mode < NvCPLHintData::NVCPL_HINT_MAX_PERF ||
-            power_mode > NvCPLHintData::NVCPL_HINT_COUNT) {
+            power_mode >= NvCPLHintData::NVCPL_HINT_COUNT) {
             ALOGV("%s: no system power mode info, take optimized settings", __func__);
             power_mode = NvCPLHintData::NVCPL_HINT_OPT_PERF;
         }
