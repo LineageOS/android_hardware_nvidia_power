@@ -14,6 +14,8 @@
 
 ifeq ($(TARGET_POWERHAL_VARIANT),tegra)
 
+TARGET_POWERHAL_TEGRA_VERSION ?= $(TARGET_TEGRA_VERSION)
+
 LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
@@ -40,17 +42,17 @@ LOCAL_SRC_FILES := \
     powerhal_utils.cpp \
     tegra_sata_hal.cpp
 
-ifeq ($(TARGET_TEGRA_VERSION),t210)
+ifeq ($(TARGET_POWERHAL_TEGRA_VERSION),t210)
     LOCAL_SRC_FILES += power_floor_t210.cpp
 endif
 
-ifeq ($(TARGET_TEGRA_VERSION), $(filter $(TARGET_TEGRA_VERSION), ap20 t30 t114 t148))
+ifneq ($(filter ap20 t30 t114 t148,$(TARGET_POWERHAL_TEGRA_VERSION)),)
     LOCAL_CFLAGS += -DGPU_IS_LEGACY
 endif
 
 # T124+ uses set interactive. Revist if <= T114 is brought back
 LOCAL_CFLAGS += -DPOWER_MODE_SET_INTERACTIVE
-LOCAL_CFLAGS += -DTARGET_TEGRA_VERSION=$(TARGET_TEGRA_VERSION:t=)
+LOCAL_CFLAGS += -DTARGET_TEGRA_VERSION=$(patsubst t%,%,$(TARGET_POWERHAL_TEGRA_VERSION))
 
 ifeq ($(TARGET_TEGRA_PHS),nvphs)
     LOCAL_CFLAGS += -DUSE_NVPHS
